@@ -21,7 +21,15 @@ const distUrl = (...parts) => pathToFileURL(path.join(__dirname, 'dist', ...part
 // the first debugging step when the daemon is suspected.
 const noDaemon = /^(1|true|yes)$/i.test(process.env.OMNIFOCUS_MCP_NO_DAEMON || '');
 
+// `--http` serves MCP over Streamable HTTP instead of stdio. It is a long-running
+// server in its own right, so it uses neither the shim nor the daemon.
+const http = process.argv.slice(2).includes('--http');
+
 async function main() {
+  if (http) {
+    await import(distUrl('http', 'main.js'));
+    return;
+  }
   if (noDaemon) {
     await import(distUrl('server.js'));
     return;

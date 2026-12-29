@@ -36,15 +36,24 @@ async function connectedClient() {
   return client;
 }
 
+/** The SDK reports invalid arguments as an error result, so the model sees them. */
+async function expectRejected(call: Promise<unknown>, message: RegExp) {
+  const result = (await call) as any;
+  expect(result.isError).toBe(true);
+  expect(result.content[0].text).toMatch(/Input validation error/);
+  expect(result.content[0].text).toMatch(message);
+}
+
 describe('tool arguments are strict', () => {
   it('edit_item rejects a misspelled field and names it', async () => {
     const client = await connectedClient();
-    await expect(
+    await expectRejected(
       client.callTool({
         name: 'edit_item',
         arguments: { id: 'abc', itemType: 'task', note: 'typo for newNote' },
-      })
-    ).rejects.toThrow(/note/);
+      }),
+      /note/
+    );
   });
 
   it('edit_item with nothing to change is an error result, not a success line', async () => {
@@ -82,28 +91,31 @@ describe('tool arguments are strict', () => {
 describe('nested objects are strict too', () => {
   it('query_omnifocus rejects a misspelled filter instead of running unfiltered', async () => {
     const client = await connectedClient();
-    await expect(
+    await expectRejected(
       client.callTool({
         name: 'query_omnifocus',
         arguments: { entity: 'tasks', filters: { inInbox: true }, summary: true },
-      })
-    ).rejects.toThrow(/inInbox/);
+      }),
+      /inInbox/
+    );
   });
 
   it('batch_add_items rejects an unknown key inside an item, and inside its repeat', async () => {
     const client = await connectedClient();
-    await expect(
+    await expectRejected(
       client.callTool({
         name: 'batch_add_items',
         arguments: { items: [{ type: 'task', name: 'x', note: 'ok', dueDat: 'typo' }] },
-      })
-    ).rejects.toThrow(/dueDat/);
-    await expect(
+      }),
+      /dueDat/
+    );
+    await expectRejected(
       client.callTool({
         name: 'batch_add_items',
         arguments: { items: [{ type: 'task', name: 'x', repeat: { every: 'week', bogus: 1 } }] },
-      })
-    ).rejects.toThrow(/bogus/);
+      }),
+      /bogus/
+    );
   });
 
   it('the advertised JSON schema carries additionalProperties: false at depth', async () => {

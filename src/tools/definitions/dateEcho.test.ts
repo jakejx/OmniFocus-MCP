@@ -30,13 +30,13 @@ describe('success text echoes the due date the caller gave', () => {
 
   it('add_omnifocus_task: "2026-09-29" reads as 9/29, not 9/28', async () => {
     vi.mocked(addOmniFocusTask).mockResolvedValue({ success: true, taskId: 't1', placement: 'project' } as any);
-    const r = await addTaskHandler({ name: 'x', dueDate: '2026-09-29' } as any, {} as any);
+    const r = await addTaskHandler({ name: 'x', dueDate: '2026-09-29' } as any);
     expect(r.content[0].text).toContain(`due on ${expected}`);
   });
 
   it('add_project: same', async () => {
     vi.mocked(addProject).mockResolvedValue({ success: true, projectId: 'p1' } as any);
-    const r = await addProjectHandler({ name: 'x', dueDate: '2026-09-29' } as any, {} as any);
+    const r = await addProjectHandler({ name: 'x', dueDate: '2026-09-29' } as any);
     expect(r.content[0].text).toContain(`due on ${expected}`);
   });
 

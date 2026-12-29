@@ -40,8 +40,6 @@ import { handler as removeItemHandler } from './removeItem.js';
 import { handler as batchAddHandler } from './batchAddItems.js';
 import { handler as batchRemoveHandler } from './batchRemoveItems.js';
 
-const extra = {} as any;
-
 function textOf(result: any): string {
   return result.content[0].text;
 }
@@ -57,13 +55,13 @@ describe('write results echo ids (#104)', () => {
       taskId: 'tASK123',
       placement: 'inbox',
     });
-    const result = await addTaskHandler({ name: 'Buy milk' } as any, extra);
+    const result = await addTaskHandler({ name: 'Buy milk' } as any);
     expect(textOf(result)).toContain('(id: tASK123)');
   });
 
   it('add_project includes the project id', async () => {
     vi.mocked(addProject).mockResolvedValue({ success: true, projectId: 'pROJ456' });
-    const result = await addProjectHandler({ name: 'New Project' } as any, extra);
+    const result = await addProjectHandler({ name: 'New Project' } as any);
     expect(textOf(result)).toContain('(id: pROJ456)');
   });
 
@@ -75,15 +73,14 @@ describe('write results echo ids (#104)', () => {
       changedProperties: 'name',
     });
     const result = await editItemHandler(
-      { name: 'Old name', itemType: 'task', newName: 'Renamed' } as any,
-      extra
+      { name: 'Old name', itemType: 'task', newName: 'Renamed' } as any
     );
     expect(textOf(result)).toContain('(id: iTEM789)');
   });
 
   it('remove_item includes the removed id', async () => {
     vi.mocked(removeItem).mockResolvedValue({ success: true, id: 'gONE1', name: 'Old task' });
-    const result = await removeItemHandler({ id: 'gONE1', itemType: 'task' } as any, extra);
+    const result = await removeItemHandler({ id: 'gONE1', itemType: 'task' } as any);
     expect(textOf(result)).toContain('(id: gONE1)');
   });
 
@@ -101,8 +98,7 @@ describe('write results echo ids (#104)', () => {
           { type: 'task', name: 'First', projectName: 'Reading' },
           { type: 'task', name: 'Second' },
         ],
-      } as any,
-      extra
+      } as any
     );
     expect(textOf(result)).toContain('(id: nEW1)');
     expect(textOf(result)).toContain('(id: nEW2)');
@@ -114,15 +110,14 @@ describe('write results echo ids (#104)', () => {
       results: [{ success: true, id: 'rM1', name: 'Old task' }],
     } as any);
     const result = await batchRemoveHandler(
-      { items: [{ id: 'rM1', itemType: 'task' }] } as any,
-      extra
+      { items: [{ id: 'rM1', itemType: 'task' }] } as any
     );
     expect(textOf(result)).toContain('(id: rM1)');
   });
 
   it('omits the id clause rather than rendering "(id: undefined)"', async () => {
     vi.mocked(addOmniFocusTask).mockResolvedValue({ success: true } as any);
-    const result = await addTaskHandler({ name: 'Buy milk' } as any, extra);
+    const result = await addTaskHandler({ name: 'Buy milk' } as any);
     expect(textOf(result)).not.toContain('undefined');
     expect(textOf(result)).not.toContain('(id:');
   });

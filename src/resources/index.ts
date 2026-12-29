@@ -69,5 +69,5 @@ export function registerResources(server: McpServer, logger: Logger): void {
     async (uri, variables) => readPerspective(uri, variables, logger)
   );
 
-  logger.info("resources", "Registered 4 fixed resources and 2 resource templates");
+  logger.debug("resources", "Registered 4 fixed resources and 2 resource templates");
 }

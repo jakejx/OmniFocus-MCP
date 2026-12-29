@@ -1,12 +1,11 @@
 import { z } from 'zod';
 import { listTags, TagInfo } from '../primitives/listTags.js';
-import { RequestHandlerExtra } from '@modelcontextprotocol/sdk/shared/protocol.js';
 
 export const schema = z.object({
   includeDropped: z.boolean().optional().describe("Include dropped/inactive tags. Default: false")
 });
 
-export async function handler(args: z.infer<typeof schema>, extra: RequestHandlerExtra) {
+export async function handler(args: z.infer<typeof schema>) {
   try {
     const result = await listTags({
       includeDropped: args.includeDropped ?? false

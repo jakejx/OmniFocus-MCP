@@ -16,15 +16,13 @@ import { editItem } from '../primitives/editItem.js';
 import { handler, schema, UPDATE_FIELDS, updateFieldsProvided } from './editItem.js';
 import { deepStrict } from '../../buildServer.js';
 
-const extra = {} as any;
-
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
 describe('edit_item refuses a no-op edit', () => {
   it('errors, names the accepted fields, and never reaches OmniFocus', async () => {
-    const result = await handler({ id: 'abc', itemType: 'task' } as any, extra);
+    const result = await handler({ id: 'abc', itemType: 'task' } as any);
     expect(result.isError).toBe(true);
     const text = result.content[0].text;
     expect(text).toContain('no change was made');
@@ -36,8 +34,7 @@ describe('edit_item refuses a no-op edit', () => {
 
   it('allowPastOccurrence alone is not an edit', async () => {
     const result = await handler(
-      { id: 'abc', itemType: 'task', allowPastOccurrence: true } as any,
-      extra
+      { id: 'abc', itemType: 'task', allowPastOccurrence: true } as any
     );
     expect(result.isError).toBe(true);
     expect(editItem).not.toHaveBeenCalled();
@@ -50,7 +47,7 @@ describe('edit_item refuses a no-op edit', () => {
       name: 'Task',
       changedProperties: 'note',
     });
-    const result = await handler({ id: 'abc', itemType: 'task', newNote: 'hi' } as any, extra);
+    const result = await handler({ id: 'abc', itemType: 'task', newNote: 'hi' } as any);
     expect(result.isError).toBeUndefined();
     expect(editItem).toHaveBeenCalledTimes(1);
   });

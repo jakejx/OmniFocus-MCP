@@ -51,6 +51,29 @@ claude mcp add omnifocus -- npx -y omnifocus-mcp
 
 Other MCP clients work the same way: launch `npx -y omnifocus-mcp` over stdio.
 
+### HTTP
+
+To serve MCP over Streamable HTTP instead of stdio, start the server yourself and leave it running:
+
+```bash
+npx -y omnifocus-mcp --http
+```
+
+Then point your client at `http://127.0.0.1:8765/mcp`. For Claude Code:
+
+```bash
+claude mcp add --transport http omnifocus http://127.0.0.1:8765/mcp
+```
+
+| Flag | Default | Purpose |
+|---|---|---|
+| `--port` | `8765` | Port to listen on. |
+| `--host` | `127.0.0.1` | Address to bind. Use `0.0.0.0` to accept connections from other machines. |
+
+**The HTTP server has no authentication.** Anyone who can reach the port can read, edit, and delete your OmniFocus data, so only bind to a non-loopback address on a network you trust. The server rejects browser requests from non-local origins, which stops web pages you visit from reaching it.
+
+The HTTP server runs separately from the [shared daemon](#shared-daemon) and has its own `osascript` concurrency limit. It is stateless, so clients keep working after you restart it. It does not stop when idle.
+
 ## Example Conversations
 
 **Targeted queries:**
@@ -264,7 +287,7 @@ The two template resources support listing all available values and autocompleti
 
 ## How It Works
 
-The server communicates with OmniFocus through `osascript`, using JXA (JavaScript for Automation) and OmniFocus's embedded Omni Automation (OmniJS) where appropriate. It's built on the official [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and talks to clients over stdio.
+The server communicates with OmniFocus through `osascript`, using JXA (JavaScript for Automation) and OmniFocus's embedded Omni Automation (OmniJS) where appropriate. It's built on the official [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and talks to clients over stdio or [Streamable HTTP](#http).
 
 ### Shared daemon
 
@@ -272,7 +295,7 @@ Launching `omnifocus-mcp` starts a small shim that connects to a **shared backgr
 
 This matters when several agents use OmniFocus at once. OmniFocus is a single-threaded application driven over AppleEvents, and the server caps how many `osascript` calls it will run concurrently. When each client ran its own server, that cap was per-process — ten clients meant ten independent budgets aimed at one app, causing AppleEvent timeouts. Sharing one process makes the cap global.
 
-The daemon listens on a Unix domain socket in a `0700` directory (`~/.omnifocus-mcp/daemon-<version>.sock` by default), so access is enforced by the filesystem — no network port and no token. It exits on its own once no client has been connected for the idle window, and logs to `daemon.log` beside the socket.
+The daemon listens on a Unix domain socket in a `0700` directory (`~/.omnifocus-mcp/daemon-<version>.sock` by default), so access is enforced by the filesystem — no network port and no token. (Only [`--http`](#http) opens a port.) It exits on its own once no client has been connected for the idle window, and logs to `daemon.log` beside the socket.
 
 The socket name carries the package version so that upgrading can never leave you talking to the previous version's daemon. Right after an upgrade you may briefly see two daemons: the old one keeps serving the clients already attached to it and exits once the last of them disconnects. Clients still attached to the old daemon are told about it in-band — while a newer daemon is serving, every tool result carries a one-line upgrade notice, so nobody has to remember to reconnect.
 
